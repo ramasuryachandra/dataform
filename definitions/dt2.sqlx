@@ -1,0 +1,8 @@
+config {
+  type: "assertion"
+}
+
+SELECT *
+FROM ${ref("product_prices")}
+WHERE date < DATE("2026-01-01")
+

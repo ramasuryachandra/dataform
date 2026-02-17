@@ -1,0 +1,24 @@
+config {
+  type: "incremental",
+  schema: "surya",
+  dependencies: ["dt2"]  
+}
+
+pre_operations {
+  CREATE TABLE IF NOT EXISTS surya.logs (date DATE,log TIMESTAMP);
+}
+
+SELECT product,COUNT(*) AS quantity,EXTRACT(DAY FROM CURRENT_TIMESTAMP()) AS on_day
+FROM ${ref("product_prices")}
+
+${when(incremental(), `
+  WHERE date > (SELECT MAX(date) FROM surya.logs)
+`)}
+GROUP BY product
+post_operations {
+  INSERT INTO surya.logs
+  VALUES (
+    (SELECT MAX(date) FROM ${ref("product_prices")}),
+    CURRENT_TIMESTAMP()
+  );
+}
